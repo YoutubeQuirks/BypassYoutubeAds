@@ -50,7 +50,7 @@
         // If we are running inside the ad bypass proxy (required to set the embedded player‘s referrer to example.net)
         if (window.location.href.includes("?YoutubeAdsBypassProxy=1")) {
             let iframe = document.createElement("iframe");
-            iframe.src = "https://www.youtube.com/embed/?YoutubeAdsBypassEmbed=1";
+            iframe.src = "https://www.youtube.com/embed/?YoutubeAdsBypassEmbed=1&LightWorkIgnore=1";
             iframe.width = "0";
             iframe.height = "0";
             iframe.style.display = "none";
