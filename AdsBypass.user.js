@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         YoutubeAdsBypass
 // @namespace    YoutubeQuirks
-// @version      1.00
+// @version      1.10
 // @description  Blocks Youtube ads without detection.
 // @author       YoutubeQuirks
 // @homepage     https://github.com/YoutubeQuirks/BypassYoutubeAds
@@ -58,7 +58,7 @@
             return;
         }
 
-        // Otherwise, if we are running inside the embedded iframe itself, get the host flags
+        // Otherwise, if we are running inside the embedded iframe itself, get the host flags and Google visitor id (also seems to have the referrer)
         else if (window.location.href.includes("?YoutubeAdsBypassEmbed=1")) {
             extractEncryptedHostFlags();
             return;
@@ -68,12 +68,13 @@
     // Extract the encrypted host flags from an inline script without loading a video, then resolve the promise on the parent window and remove the iframe
     function extractEncryptedHostFlags() {
         let html = [...document.scripts].map(s => s.textContent).join("\n");
-        let match = html.match(/"encryptedHostFlags"\s*:\s*("(?:\\.|[^"\\])*")/);
-        if (!match) {
+        let hostFlagsMatch = html.match(/"encryptedHostFlags"\s*:\s*("(?:\\.|[^"\\])*")/);
+        let visitorDataMatch = html.match(/"VISITOR_DATA"\s*:\s*("(?:\\.|[^"\\])*")/);
+        if (!hostFlagsMatch || !visitorDataMatch) {
             setTimeout(extractEncryptedHostFlags, 10);
             return;
         }
-        window.parent.parent.extractingHostFlagsComplete(JSON.parse(match[1]));
+        window.parent.parent.extractingHostFlagsComplete([JSON.parse(hostFlagsMatch[1]), JSON.parse(visitorDataMatch[1])]);
         window.parent.parent.document.querySelector("#YoutubeAdsBypass_ProxyIframe").remove();
     }
 
@@ -188,6 +189,7 @@
 
                 // Get the body
                 let body = await decompressed.json();
+                let headers = null;
 
                 // If its a valid, non-shorts player request
                 if ((body.videoId || body.playerRequest.videoId) && body.context?.client && !body?.playbackContext?.contentPlaybackContext?.currentUrl?.includes("/shorts")) {
@@ -208,8 +210,14 @@
                             body.context.client.clientName = trustedAdFreeClient;
                             body.context.thirdParty ??= {};
                             body.context.thirdParty.embedUrl = "https://example.net/";
-                            // The encrypted host flags include the referrer, which is required for the request to return valid video data
-                            body.playbackContext.contentPlaybackContext.encryptedHostFlags = await pageWindow.extractedHostFlags;
+                            // The encrypted host flags and the Google visitor id include the referrer, which is required for the request to return valid video data
+                            let [encryptedHostFlags, visitorData] = await pageWindow.extractedHostFlags;
+
+                            body.playbackContext.contentPlaybackContext.encryptedHostFlags = encryptedHostFlags;
+                            headers = new Headers(request.headers);
+                            headers.set("x-goog-visitor-id", visitorData);
+                            // On watch pages, this also results in an invalid referrer error, so remove it
+                            headers.delete("x-goog-eom-visitor-id");
                         }
                     }
 
@@ -225,7 +233,8 @@
                     ).arrayBuffer();
 
                     args[0] = new Request(request, {
-                        body: compressedBody
+                        body: compressedBody,
+                        ...(headers && { headers })
                     });
                 }
 
