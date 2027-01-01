@@ -12,7 +12,7 @@ It then sends the response back to the client, which contains video data and mor
 #### Types of client side ad blocking
 There are several ways you can remove or skip the ads on the client. The three main ways include: removing ad related fields from the player response, speeding up the ad by changing its playback rate or skipping it directly after it loads.
 #### Problems of client side blocking and why its unreliable
-The main problem is that its easily detectable by Youtube. When Youtube generates ads for the initial player request on their backend, they remember that the session contains ads. Later, when you request video playback, the server sends back ad related information, which cannot be easily removed due to how Google video servers send the response body.   
+The main problem is that its easily detectable by Youtube. When Youtube generates ads for the initial player request on their backend, they remember that the session contains ads. Later, when you request video playback, the server sends back ad related information, which cannot be easily removed due to how Google video servers send the response body.  
 The player then sees that it should have had ads, but has none loaded, and immediately flags it as an adblocker behavior, resulting in detection. If you skip the ad or speed it up directly, the player simply checks the time elapsed from its start and if its too low, it flags it. Client side ad blockers constantly try to fight this by confusing the player in many ways, such as reloading the video, changing video data, etc. but this results in them breaking often and being unreliable.
 
 ### Server side ad blocking
@@ -48,7 +48,7 @@ If you are having any issues with the script, make sure to disable any ad block 
 Contribution is highly welcomed. If you have any new ideas or things that I am missing in the readme or code, create a pull request. However, please don‘t use AI to do so. Any pull request that contains code or text which was AI generated will immediately be closed.
 
 ### Configuration
-You can configure the script by opening it, allowing edits and changing the values in the config block near the top. The values documentation is below:
+You can configure the script by opening it, allowing edits and changing the values in the config block near the top. The config documentation is below:
 
 ### Config: Methods
 #### Params
