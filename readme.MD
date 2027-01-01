@@ -26,7 +26,7 @@ The only limitation with the second approach is that some videos have embedding 
 uBlock Origin: Client side ad blocking (via ad fields removal)  
 AdGuard (browser extension): Server side ad blocking (via params)
 
-### Adblocking no longer works for me on Youtube. Is it an ad blocker issue?
+### Adblocking no longer works for me on Youtube. Is it an ad blocker specific issue?
 
 Very likely, yes. Unfortunately, Firefox + uBlock Origin is no longer the most reliable way to block ads on Youtube. It breaks often (at least for most people). If by some miracle it works for you, then good. But it does not work for the majority of people. Switch to more reliable blockers or use the script in this repository.
 
