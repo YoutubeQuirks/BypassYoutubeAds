@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         YoutubeAdsBypass
 // @namespace    YoutubeQuirks
-// @version      1.10
+// @version      1.15
 // @description  Blocks Youtube ads without detection.
 // @author       YoutubeQuirks
 // @homepage     https://github.com/YoutubeQuirks/BypassYoutubeAds
