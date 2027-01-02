@@ -191,6 +191,11 @@
                 let body = await decompressed.json();
                 let headers = null;
 
+                // If its a special playlist request, which causes errors, prevent it so the player will use the normal video load path
+                if (body.playlistId && body.playlistIndex && isWatchPage()) {
+                    return Promise.reject(new Error("Fetch error"));
+                }
+
                 // If its a valid, non-shorts player request
                 if ((body.videoId || body.playerRequest.videoId) && body.context?.client && !body?.playbackContext?.contentPlaybackContext?.currentUrl?.includes("/shorts")) {
                     // If we are using the params method, set the ad free params value on the body
